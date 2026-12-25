@@ -4,97 +4,189 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Nila</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async onload="startLogin()"></script>
 <style>
-:root{--bg:#dcefff;--card:#fff;--ink:#14244a;--mine:#ffd9a8;--bar:#17305f}
-.night{--bg:#0d1a3a;--card:#1d2f5c;--ink:#eef2ff;--mine:#3f5ea8}
+:root{--sky:linear-gradient(#b4e8f8,#ffd99a);--bg:#122747;--card:#2a426b;--mine:#e9661b;--bar:#0c1d39;--ink:#fff;--title:#122747;--sun:#fff0a8;--far:#c8684a;--near:#14325a}
+.night{--sky:linear-gradient(#2b537a,#1b3a66);--mine:#0a6ab5;--title:#fff;--sun:#f4f8ff;--far:#0d73c4;--near:#0a2244}
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
-header{background:var(--bar);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font:600 24px Georgia,serif}
-button{font:inherit;border:0;border-radius:20px;padding:10px 16px;background:var(--mine);color:var(--ink);cursor:pointer}
-#login{margin:auto;text-align:center;padding:20px}
+body{margin:0 auto;max-width:640px;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.45 Montserrat,system-ui,sans-serif}
+header{position:relative;height:170px;flex:none;background:var(--sky);color:var(--title)}
+header svg{position:absolute;bottom:0;width:100%;height:100%}
+.head{position:relative;display:flex;justify-content:space-between;padding:16px}
+h1{margin:0;font-size:24px}
+button{font:inherit;border:0;border-radius:14px;padding:9px 12px;background:var(--card);color:#fff;cursor:pointer}
+#login{margin:auto;text-align:center}
 #list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:8px 14px;border-radius:18px 18px 18px 4px;background:var(--card);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;background:var(--mine);border-radius:18px 18px 4px 18px}
-.msg small{display:block;opacity:.6;font-size:11px}
-form{display:flex;gap:8px;padding:10px}
-input{flex:1;min-width:0;font:inherit;border:0;border-radius:20px;padding:10px 16px;background:var(--card);color:var(--ink)}
-#status{text-align:center;font-size:13px;min-height:18px}
+.msg{max-width:80%;padding:9px 13px;border-radius:18px 18px 18px 5px;background:var(--card);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.me{align-self:flex-end;background:var(--mine);border-radius:18px 18px 5px 18px}
+.msg img,.msg video{display:block;max-width:100%;border-radius:10px}
+.msg audio{display:block;max-width:100%}
+.msg small{display:block;font-size:11px;opacity:.75}
+.msg small button{background:none;padding:0 0 0 10px}
+.acts{display:flex;gap:4px;margin-top:4px}
+form{display:flex;gap:6px;padding:10px;background:var(--bar)}
+#text{flex:1;min-width:0;font:inherit;border:0;border-radius:14px;padding:9px 12px;background:var(--card);color:#fff}
+#status{text-align:center;font-size:12px;min-height:18px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>🌙 Nila</h1><button id="theme">Day / Night</button></header>
+<header>
+<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="290" cy="88" r="34" fill="var(--sun)"/>
+<path d="M0 140L70 82L125 130L190 96L260 142L340 90L400 128V170H0Z" fill="var(--far)"/>
+<path d="M0 150Q90 118 200 150T400 140V170H0ZM30 150l14-48 14 48ZM55 150l10-34 10 34ZM345 150l15-56 15 56Z" fill="var(--near)"/>
+</svg>
+<div class="head"><div><h1 id="hello">Nila</h1><div id="online"></div></div><div><button id="theme" aria-label="Day or night">🌙</button></div></div>
+</header>
 <div id="login"><p>Unga Gmail-la login pannunga</p><div id="gbtn"></div></div>
 <div id="list" hidden></div>
 <div id="status" role="status"></div>
-<form id="form" hidden><input id="text" maxlength="2000" placeholder="Message" autocomplete="off" aria-label="Message"><button>Send</button></form>
+<form id="form" hidden>
+<button type="button" id="pick" aria-label="Photo or video">📷</button><input type="file" id="file" accept="image/*,video/*" hidden>
+<button type="button" id="mic" aria-label="Record voice">🎙️</button>
+<input id="text" maxlength="2000" placeholder="Message" autocomplete="off" aria-label="Message"><button>Send</button>
+</form>
 <script>
 const CLIENT_ID = '874878221297-lsgflnjrkdu7mrj0i4v81ivt7hgj7v1m.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbyWlkZMSnZbPa8uqQAs35KCbMe8PWljdG0B4ME_GtQoqka52VFM5gQcedHiqHppZPTu/exec';
 const $ = id => document.getElementById(id);
-let session = localStorage.getItem('nila') || '', timer, last = '';
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+let session = localStorage.getItem('nila') || '', timer, me = '', read = 0, seq = 0, shown = 0, open = '', server = {messages:[]}, pending = [];
+const nodes = new Map(), media = new Map();
 
 async function call(data) {
-  const r = await fetch(API, {method:'POST', body:JSON.stringify(data)});
-  const j = await r.json();
+  const j = await (await fetch(API, {method:'POST', body:JSON.stringify(data)})).json();
   if (!j.ok) throw new Error(j.error);
   return j;
 }
+async function sync(data) {
+  const n = ++seq, j = await call({action:'list', ...data, session, read});
+  if (n < shown) return;
+  shown = n; server = j; me = j.me;
+  pending = pending.filter(p => !j.messages.some(m => m.id === p.id));
+  $('status').textContent = '';
+  draw();
+}
 function startLogin() {
   google.accounts.id.initialize({client_id:CLIENT_ID, callback: async res => {
-    $('status').textContent = 'Login aagudhu…';
-    try {
-      session = (await call({action:'login', idToken:res.credential})).session;
-      localStorage.setItem('nila', session);
-      open_();
-    } catch (e) { fail(e); }
+    try { session = (await call({action:'login', idToken:res.credential})).session; localStorage.setItem('nila', session); start(); }
+    catch (e) { fail(e); }
   }});
   google.accounts.id.renderButton($('gbtn'), {theme:'outline', size:'large'});
 }
-function show(chat) {
-  $('login').hidden = chat; $('list').hidden = !chat; $('form').hidden = !chat;
-}
+function show(chat) { $('login').hidden = chat; $('list').hidden = $('form').hidden = !chat; }
 function fail(e) {
-  if (e.message === 'auth') { session = ''; localStorage.removeItem('nila'); clearTimeout(timer); show(false); $('status').textContent = 'Marubadiyum login pannunga'; }
-  else $('status').textContent = e.message === 'denied' ? 'Indha mail ID-ku access illa' : 'Connect aagala. Internet-um setup-um check pannunga';
+  if (e.message === 'auth') { session = ''; localStorage.removeItem('nila'); show(false); }
+  $('status').textContent = {auth:'Marubadiyum login pannunga', denied:'Indha mail ID-ku access illa', big:'File romba perusu'}[e.message] || 'Connect aagala. Marubadiyum try pannunga';
 }
-function draw(j) {
-  $('status').textContent = '';
-  const key = JSON.stringify(j.messages);
-  if (key === last) return;
-  last = key;
-  $('list').replaceChildren(...j.messages.map(m => {
-    const d = document.createElement('div'), t = document.createElement('small');
-    d.className = 'msg' + (m.from === j.me ? ' me' : '');
-    d.textContent = m.text;
-    t.textContent = new Date(m.at).toLocaleString([], {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
-    d.append(t);
-    return d;
-  }));
-  $('list').scrollTop = $('list').scrollHeight;
+async function load(box, m) {
+  try {
+    if (!media.has(m.file)) {
+      const j = await call({action:'media', session, file:m.file});
+      media.set(m.file, URL.createObjectURL(await (await fetch(`data:${j.type};base64,${j.data}`)).blob()));
+    }
+    const kind = m.type.split('/')[0], x = el(kind === 'image' ? 'img' : kind);
+    x.src = media.get(m.file); x.controls = true; x.alt = 'Photo';
+    box.replaceChildren(x);
+  } catch (e) { fail(e); }
+}
+function bubble(m) {
+  const mine = m.from === me || m.wait, d = el('div', '', 'msg' + (mine ? ' me' : ''));
+  d.append(el('div', m.deleted ? 'Message deleted' : m.text));
+  if (m.file) {
+    const box = el('div'), b = el('button', m.type.startsWith('audio') ? '▶ Voice message' : '▶ Video');
+    b.onclick = () => load(box, m);
+    box.append(b); d.append(box);
+    if (m.type.startsWith('image')) load(box, m);
+  }
+  const tick = m.wait ? ' 🕓' : mine ? (server.seen >= m.at ? ' ✓✓ Seen' : ' ✓') : '';
+  const info = el('small', new Date(m.at).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) + tick + ' ' + Object.values(m.react || {}).join(''));
+  if (!m.deleted && !m.wait) {
+    const more = el('button', '⋯'); more.setAttribute('aria-label', 'React or delete');
+    more.onclick = () => { open = open === m.id ? '' : m.id; draw(); };
+    info.append(more);
+  }
+  d.append(info);
+  if (open === m.id) {
+    const row = el('div', '', 'acts');
+    for (const x of ['❤️','😂','👍', ...(mine ? ['🗑️'] : [])]) {
+      const b = el('button', x);
+      b.onclick = () => {
+        if (x === '🗑️' && b.textContent === x) { b.textContent = 'Delete?'; return; }
+        open = ''; sync({action: x === '🗑️' ? 'delete' : 'react', id:m.id, emoji:x}).catch(fail);
+      };
+      row.append(b);
+    }
+    d.append(row);
+  }
+  return d;
+}
+function draw() {
+  const box = $('list'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const all = [...server.messages, ...pending];
+  $('online').textContent = server.online ? '🟢 Online' : 'Offline';
+  const list = all.map(m => {
+    const sig = JSON.stringify([m, server.seen >= m.at, open === m.id]);
+    let n = nodes.get(m.id);
+    if (!n || n.sig !== sig) { n = {sig, d:bubble(m)}; nodes.set(m.id, n); }
+    return n.d;
+  });
+  [...box.children].forEach(c => { if (!list.includes(c)) c.remove(); });
+  list.forEach((d, i) => { if (box.children[i] !== d) box.insertBefore(d, box.children[i] || null); });
+  if (bottom) box.scrollTop = box.scrollHeight;
+  if (!document.hidden) for (const m of server.messages) if (m.from !== me) read = Math.max(read, m.at);
 }
 async function poll() {
   clearTimeout(timer);
   if (!session) return;
-  if (!document.hidden) try { draw(await call({action:'list', session})); } catch (e) { fail(e); }
+  if (!document.hidden) await sync().catch(fail);
   clearTimeout(timer);
-  if (session) timer = setTimeout(poll, 5000);
+  timer = setTimeout(poll, 2500);
 }
-function open_() { show(true); poll(); }
-$('form').onsubmit = async e => {
-  e.preventDefault();
-  const text = $('text').value.trim();
-  if (!text) return;
-  $('text').value = '';
-  $('status').textContent = 'Anuppudhu…';
-  try { draw(await call({action:'send', session, id:crypto.randomUUID(), text})); }
-  catch (err) { $('text').value = text; fail(err); }
+function start() { show(true); poll(); }
+async function send(extra) {
+  const p = {id:crypto.randomUUID(), text:'', at:Date.now(), ...extra};
+  pending.push({id:p.id, text:p.text || 'Anuppudhu…', at:p.at, wait:true});
+  draw(); $('list').scrollTop = $('list').scrollHeight;
+  try { await sync({action:'send', ...p}); }
+  catch (e) { pending = pending.filter(x => x.id !== p.id); draw(); if (p.text) $('text').value = p.text; fail(e); }
+}
+const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+async function sendFile(f) {
+  if (f.type.startsWith('image/') && f.type !== 'image/gif') {
+    const img = await createImageBitmap(f), s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = el('canvas');
+    c.width = img.width * s; c.height = img.height * s;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    f = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82));
+  }
+  if (f.size > 10e6) return fail(new Error('big'));
+  send({type:f.type.split(';')[0], data:await base64(f)});
+}
+$('form').onsubmit = e => { e.preventDefault(); const text = $('text').value.trim(); if (text) { $('text').value = ''; send({text}); } };
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => { const f = e.target.files[0]; if (f) sendFile(f).catch(fail); e.target.value = ''; };
+let rec;
+$('mic').onclick = async () => {
+  if (rec) { rec.stop(); rec = null; $('mic').textContent = '🎙️'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const r = new MediaRecorder(stream, MediaRecorder.isTypeSupported('audio/mp4') ? {mimeType:'audio/mp4'} : {}), parts = [];
+    r.ondataavailable = e => parts.push(e.data);
+    r.onstop = () => { stream.getTracks().forEach(t => t.stop()); sendFile(new Blob(parts, {type:r.mimeType})).catch(fail); };
+    r.start(); rec = r; $('mic').textContent = '⏹️';
+  } catch (e) { $('status').textContent = 'Mic permission kudunga'; }
 };
-$('theme').onclick = () => localStorage.setItem('night', document.body.classList.toggle('night') ? '1' : '');
-if (localStorage.getItem('night')) document.body.classList.add('night');
-if (session) open_();
+function theme(night) {
+  document.body.classList.toggle('night', night);
+  $('hello').textContent = night ? 'Good night' : 'Good day';
+  $('theme').textContent = night ? '☀️' : '🌙';
+}
+$('theme').onclick = () => { const n = !document.body.classList.contains('night'); localStorage.setItem('night', n ? '1' : '0'); theme(n); };
+const h = new Date().getHours(), saved = localStorage.getItem('night');
+theme(saved ? saved === '1' : h >= 18 || h < 6);
+if (session) start();
 </script>
 </body>
 </html>
