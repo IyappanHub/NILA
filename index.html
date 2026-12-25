@@ -257,7 +257,7 @@ $('mic').onclick = async () => {
 };
 function theme(night) {
   document.body.classList.toggle('night', night);
-  $('hello').textContent = night ? 'Good night' : 'Good day';
+  $('hello').textContent = night ? 'itz_Nila' : 'Senorita';
   icon($('theme'), night ? 'sun' : 'moon');
 }
 $('theme').onclick = () => { const n = !document.body.classList.contains('night'); localStorage.setItem('night', n ? '1' : '0'); theme(n); };
