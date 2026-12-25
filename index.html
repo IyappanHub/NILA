@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-<title>Nila</title>
+<title>Panda</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async onload="startLogin()"></script>
 <style>
@@ -62,20 +62,29 @@ header{border-radius:0 0 28px 28px;overflow:hidden;transition:height .3s}
 #typing{padding:0 16px;font-size:24px;line-height:14px;letter-spacing:3px}
 #typing i{font-style:normal;display:inline-block;animation:blink .6s infinite alternate}
 #typing i:nth-child(2){animation-delay:.2s}#typing i:nth-child(3){animation-delay:.4s}
+#sun,#craters,#birds{display:none}
+#panda{animation:float 5s ease-in-out infinite alternate}
+:root{--sky:linear-gradient(#e4f6d8,#b5dfa0);--bg:#eef6e8;--card:#2c3a30;--mine:#2f7d46;--bar:#161a18;--title:#161a18;--far:#8cc474;--near:#3f7a3a}
+.night{--sky:linear-gradient(#0c1712,#1d3a29);--bg:#122018;--card:#ffffff22;--mine:#3f9b58;--bar:#0b120e;--title:#fff;--far:#2c5a37;--near:#173321}
+body{color:#fff}#status,#typing{color:var(--title)}
+.night body,body.night{background:var(--bg)}
+#splash{background:#1d3a29}
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 10a42 42 0 1 0 28 62A34 34 0 0 1 62 10Z" fill="#ffe9a8"/><path d="M68 58c-14-9-15-22-6-23 3 0 5 2 6 4 1-2 3-4 6-4 9 1 8 14-6 23Z" fill="#ff7a59"/></svg><b>Nila</b></div>
+<div id="splash"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="22" cy="24" r="15" fill="#161a18"/><circle cx="78" cy="24" r="15" fill="#161a18"/><circle cx="50" cy="54" r="38" fill="#fff"/><ellipse cx="34" cy="50" rx="9" ry="12" transform="rotate(35 34 50)" fill="#161a18"/><ellipse cx="66" cy="50" rx="9" ry="12" transform="rotate(-35 66 50)" fill="#161a18"/><circle cx="36" cy="48" r="3" fill="#fff"/><circle cx="64" cy="48" r="3" fill="#fff"/><ellipse cx="50" cy="66" rx="7" ry="5" fill="#161a18"/><path d="M42 75q8 7 16 0" fill="none" stroke="#161a18" stroke-width="2.5" stroke-linecap="round"/></svg><b>Panda</b></div>
 <header>
 <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g id="stars"><circle cx="30" cy="50" r="1.5"/><circle cx="90" cy="28" r="1"/><circle cx="150" cy="58" r="1.4"/><circle cx="205" cy="24" r="1"/><circle cx="240" cy="52" r="1.6"/><circle cx="355" cy="40" r="1.2"/></g>
 <circle id="sun" cx="290" cy="88" r="34" fill="var(--sun)"/>
 <g id="craters"><circle cx="280" cy="78" r="7"/><circle cx="302" cy="92" r="5"/><circle cx="286" cy="104" r="3"/></g>
+<g stroke="#4f9a45" stroke-width="7" stroke-dasharray="26 3" fill="none"><path d="M205 170V30M228 170V60M380 170V20"/></g>
+<g transform="translate(262 52)"><g id="panda"><circle cx="22" cy="24" r="15" fill="#161a18"/><circle cx="78" cy="24" r="15" fill="#161a18"/><circle cx="50" cy="54" r="38" fill="#fff"/><ellipse cx="34" cy="50" rx="9" ry="12" transform="rotate(35 34 50)" fill="#161a18"/><ellipse cx="66" cy="50" rx="9" ry="12" transform="rotate(-35 66 50)" fill="#161a18"/><circle cx="36" cy="48" r="3" fill="#fff"/><circle cx="64" cy="48" r="3" fill="#fff"/><ellipse cx="50" cy="66" rx="7" ry="5" fill="#161a18"/><path d="M42 75q8 7 16 0" fill="none" stroke="#161a18" stroke-width="2.5" stroke-linecap="round"/></g></g>
 <path id="birds" d="M20 60q6-7 12 0q6-7 12 0M52 46q5-6 10 0q5-6 10 0"/>
 <path d="M0 140L70 82L125 130L190 96L260 142L340 90L400 128V170H0Z" fill="var(--far)"/>
 <path d="M0 150Q90 118 200 150T400 140V170H0ZM30 150l14-48 14 48ZM55 150l10-34 10 34ZM345 150l15-56 15 56Z" fill="var(--near)"/>
 </svg>
-<div class="head"><div><h1 id="hello">Nila</h1><div id="online"></div></div><div><button id="find" aria-label="Search messages">🔍</button> <button id="sound" aria-label="Sound on or off"></button> <button id="theme" aria-label="Day or night">🌙</button></div></div>
+<div class="head"><div><h1>Panda</h1><div id="hello"></div><div id="online"></div></div><div><button id="find" aria-label="Search messages">🔍</button> <button id="sound" aria-label="Sound on or off"></button> <button id="theme" aria-label="Day or night">🌙</button></div></div>
 </header>
 <div id="login"><p>Unga Gmail-la login pannunga</p><div id="gbtn"></div></div>
 <div id="list" hidden></div>
@@ -257,7 +266,7 @@ $('mic').onclick = async () => {
 };
 function theme(night) {
   document.body.classList.toggle('night', night);
-  $('hello').textContent = night ? 'itz_Nila' : 'Senorita';
+  $('hello').textContent = night ? 'Good night' : 'Good day';
   icon($('theme'), night ? 'sun' : 'moon');
 }
 $('theme').onclick = () => { const n = !document.body.classList.contains('night'); localStorage.setItem('night', n ? '1' : '0'); theme(n); };
