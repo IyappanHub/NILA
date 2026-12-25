@@ -29,31 +29,93 @@ form{display:flex;gap:6px;padding:10px;background:var(--bar)}
 #text{flex:1;min-width:0;font:inherit;border:0;border-radius:14px;padding:9px 12px;background:var(--card);color:#fff}
 #status{text-align:center;font-size:12px;min-height:18px}
 [hidden]{display:none!important}
+button{display:inline-grid;place-items:center;min-width:40px;transition:transform .2s,filter .2s}
+button:hover{filter:brightness(1.15)}button:active{transform:scale(.88)}
+button:focus-visible,#text:focus-visible{outline:2px solid #ffd27a}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{border-radius:0 0 28px 28px;overflow:hidden;transition:height .3s}
+.msg{box-shadow:0 6px 18px #0004}
+.new{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.8)}}
+#sun{animation:float 6s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-10px)}}
+#stars{opacity:0;fill:#fff}.night #stars{opacity:1}
+#stars circle{animation:blink 2.4s ease-in-out infinite alternate}
+#stars circle:nth-child(even){animation-delay:-1.2s}
+@keyframes blink{to{opacity:.15}}
+#birds{fill:none;stroke:#a5482c;stroke-width:1.6;animation:fly 16s linear infinite}.night #birds{display:none}
+@keyframes fly{from{transform:translateX(-90px)}to{transform:translateX(420px) translateY(-18px)}}
+#mic.on{background:#e5484d;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #e5484d44}}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#0c1d39;animation:bye .5s 1.6s forwards}
+#splash svg{width:110px;animation:rise 1s cubic-bezier(.2,1.4,.4,1)}
+#splash b{font-size:30px;letter-spacing:4px;animation:rise 1s .2s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(40px) rotate(-30deg)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+.night{--sky:linear-gradient(#0a1022,#2a1760);--bg:#2b1466;--card:#ffffff24;--mine:#2ea8ee;--bar:#241056;--far:#46238f;--near:#321670;--sun:#f6f1e4}
+.night body,body.night{background:linear-gradient(#1b0f48,#6c32cf)}
+#craters{fill:#d9d2c0;opacity:0;animation:float 6s ease-in-out infinite alternate}.night #craters{opacity:1}
+.quote{border-left:3px solid #ffd27a;padding-left:8px;font-size:12px;opacity:.8}
+#replying{padding:6px 14px;background:var(--bar);font-size:12px}
+#search{width:100%;border:0;border-radius:14px;padding:9px 12px;font:inherit}
+#typing{padding:0 16px;font-size:24px;line-height:14px;letter-spacing:3px}
+#typing i{font-style:normal;display:inline-block;animation:blink .6s infinite alternate}
+#typing i:nth-child(2){animation-delay:.2s}#typing i:nth-child(3){animation-delay:.4s}
 </style>
 </head>
 <body>
+<div id="splash"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 10a42 42 0 1 0 28 62A34 34 0 0 1 62 10Z" fill="#ffe9a8"/><path d="M68 58c-14-9-15-22-6-23 3 0 5 2 6 4 1-2 3-4 6-4 9 1 8 14-6 23Z" fill="#ff7a59"/></svg><b>Nila</b></div>
 <header>
 <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<circle cx="290" cy="88" r="34" fill="var(--sun)"/>
+<g id="stars"><circle cx="30" cy="50" r="1.5"/><circle cx="90" cy="28" r="1"/><circle cx="150" cy="58" r="1.4"/><circle cx="205" cy="24" r="1"/><circle cx="240" cy="52" r="1.6"/><circle cx="355" cy="40" r="1.2"/></g>
+<circle id="sun" cx="290" cy="88" r="34" fill="var(--sun)"/>
+<g id="craters"><circle cx="280" cy="78" r="7"/><circle cx="302" cy="92" r="5"/><circle cx="286" cy="104" r="3"/></g>
+<path id="birds" d="M20 60q6-7 12 0q6-7 12 0M52 46q5-6 10 0q5-6 10 0"/>
 <path d="M0 140L70 82L125 130L190 96L260 142L340 90L400 128V170H0Z" fill="var(--far)"/>
 <path d="M0 150Q90 118 200 150T400 140V170H0ZM30 150l14-48 14 48ZM55 150l10-34 10 34ZM345 150l15-56 15 56Z" fill="var(--near)"/>
 </svg>
-<div class="head"><div><h1 id="hello">Nila</h1><div id="online"></div></div><div><button id="theme" aria-label="Day or night">🌙</button></div></div>
+<div class="head"><div><h1 id="hello">Nila</h1><div id="online"></div></div><div><button id="find" aria-label="Search messages">🔍</button> <button id="sound" aria-label="Sound on or off"></button> <button id="theme" aria-label="Day or night">🌙</button></div></div>
 </header>
 <div id="login"><p>Unga Gmail-la login pannunga</p><div id="gbtn"></div></div>
 <div id="list" hidden></div>
+<input id="search" placeholder="Message thedunga" aria-label="Search messages" hidden>
+<div id="typing" aria-label="Typing" hidden><i>•</i><i>•</i><i>•</i></div>
 <div id="status" role="status"></div>
+<button id="replying" hidden></button>
 <form id="form" hidden>
-<button type="button" id="pick" aria-label="Photo or video">📷</button><input type="file" id="file" accept="image/*,video/*" hidden>
-<button type="button" id="mic" aria-label="Record voice">🎙️</button>
-<input id="text" maxlength="2000" placeholder="Message" autocomplete="off" aria-label="Message"><button>Send</button>
+<button type="button" id="pick" aria-label="Photo or video"></button><input type="file" id="file" accept="image/*,video/*" hidden>
+<button type="button" id="mic" aria-label="Record voice"></button>
+<input id="text" maxlength="2000" placeholder="Message" autocomplete="off" aria-label="Message"><button id="go" aria-label="Send"></button>
 </form>
 <script>
 const CLIENT_ID = '874878221297-lsgflnjrkdu7mrj0i4v81ivt7hgj7v1m.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbyWlkZMSnZbPa8uqQAs35KCbMe8PWljdG0B4ME_GtQoqka52VFM5gQcedHiqHppZPTu/exec';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
-let session = localStorage.getItem('nila') || '', timer, me = '', read = 0, seq = 0, shown = 0, open = '', server = {messages:[]}, pending = [];
+const ICON = {
+  cam:'M4 8h3l2-3h6l2 3h3v11H4ZM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7',
+  mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',
+  stop:'M7 7h10v10H7Z', send:'M4 12L20 4L14 20L11 13Z', play:'M8 5l11 7-11 7Z',
+  moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10',
+  sun:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',
+  on:'M4 9h4l5-4v14l-5-4H4ZM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12', off:'M4 9h4l5-4v14l-5-4H4ZM17 9l5 6M22 9l-5 6'};
+const icon = (b, n) => b.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+let ctx, mute = localStorage.getItem('mute') === '1', first = true, hi = false;
+function chime(notes, gap) {
+  if (mute || !ctx) return;
+  notes.forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * gap;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .55);
+  });
+}
+addEventListener('pointerdown', () => {
+  ctx = ctx || new AudioContext(); ctx.resume();
+  if (!hi) { hi = true; chime([523, 659, 784, 1175], .13); }
+});
+let session = localStorage.getItem('nila') || '', timer, me = '', read = 0, seq = 0, shown = 0, open = '', server = {messages:[]}, pending = [], reply = '', keyed = 0;
 const nodes = new Map(), media = new Map();
 
 async function call(data) {
@@ -62,8 +124,11 @@ async function call(data) {
   return j;
 }
 async function sync(data) {
-  const n = ++seq, j = await call({action:'list', ...data, session, read});
+  const n = ++seq, j = await call({action:'list', ...data, session, read, typing: Date.now() - keyed < 3000});
   if (n < shown) return;
+  const known = new Set(server.messages.map(m => m.id));
+  if (!first && j.messages.some(m => m.from !== j.me && !known.has(m.id))) { chime([880, 1319], .09); navigator.vibrate?.(40); }
+  first = false;
   shown = n; server = j; me = j.me;
   pending = pending.filter(p => !j.messages.some(m => m.id === p.id));
   $('status').textContent = '';
@@ -90,13 +155,19 @@ async function load(box, m) {
     const kind = m.type.split('/')[0], x = el(kind === 'image' ? 'img' : kind);
     x.src = media.get(m.file); x.controls = true; x.alt = 'Photo';
     box.replaceChildren(x);
+    if (kind === 'audio') {
+      const sp = el('button', '1x');
+      sp.onclick = () => { x.playbackRate = x.playbackRate >= 2 ? 1 : x.playbackRate + .5; sp.textContent = x.playbackRate + 'x'; };
+      box.append(sp);
+    }
   } catch (e) { fail(e); }
 }
 function bubble(m) {
   const mine = m.from === me || m.wait, d = el('div', '', 'msg' + (mine ? ' me' : ''));
+  if (m.reply) d.append(el('div', m.reply, 'quote'));
   d.append(el('div', m.deleted ? 'Message deleted' : m.text));
   if (m.file) {
-    const box = el('div'), b = el('button', m.type.startsWith('audio') ? '▶ Voice message' : '▶ Video');
+    const box = el('div'), b = el('button'); icon(b, 'play'); b.append(m.type.startsWith('audio') ? 'Voice message' : 'Video');
     b.onclick = () => load(box, m);
     box.append(b); d.append(box);
     if (m.type.startsWith('image')) load(box, m);
@@ -111,10 +182,11 @@ function bubble(m) {
   d.append(info);
   if (open === m.id) {
     const row = el('div', '', 'acts');
-    for (const x of ['❤️','😂','👍', ...(mine ? ['🗑️'] : [])]) {
+    for (const x of ['↩️','❤️','😂','👍', ...(mine ? ['🗑️'] : [])]) {
       const b = el('button', x);
       b.onclick = () => {
         if (x === '🗑️' && b.textContent === x) { b.textContent = 'Delete?'; return; }
+        if (x === '↩️') { reply = m.text || 'Media'; open = ''; $('replying').textContent = '↩️ ' + reply.slice(0, 60) + '  ✕'; $('replying').hidden = false; draw(); $('text').focus(); return; }
         open = ''; sync({action: x === '🗑️' ? 'delete' : 'react', id:m.id, emoji:x}).catch(fail);
       };
       row.append(b);
@@ -125,12 +197,14 @@ function bubble(m) {
 }
 function draw() {
   const box = $('list'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  const all = [...server.messages, ...pending];
+  const q = $('search').value.toLowerCase();
+  const all = [...server.messages, ...pending].filter(m => !q || (m.text || '').toLowerCase().includes(q));
+  $('typing').hidden = !server.typing;
   $('online').textContent = server.online ? '🟢 Online' : 'Offline';
   const list = all.map(m => {
     const sig = JSON.stringify([m, server.seen >= m.at, open === m.id]);
     let n = nodes.get(m.id);
-    if (!n || n.sig !== sig) { n = {sig, d:bubble(m)}; nodes.set(m.id, n); }
+    if (!n || n.sig !== sig) { const d = bubble(m); if (!n) d.classList.add('new'); n = {sig, d}; nodes.set(m.id, n); }
     return n.d;
   });
   [...box.children].forEach(c => { if (!list.includes(c)) c.remove(); });
@@ -148,7 +222,10 @@ async function poll() {
 function start() { show(true); poll(); }
 async function send(extra) {
   const p = {id:crypto.randomUUID(), text:'', at:Date.now(), ...extra};
+  if (reply) p.reply = reply;
+  reply = ''; $('replying').hidden = true;
   pending.push({id:p.id, text:p.text || 'Anuppudhu…', at:p.at, wait:true});
+  chime([659, 988], .06);
   draw(); $('list').scrollTop = $('list').scrollHeight;
   try { await sync({action:'send', ...p}); }
   catch (e) { pending = pending.filter(x => x.id !== p.id); draw(); if (p.text) $('text').value = p.text; fail(e); }
@@ -169,23 +246,29 @@ $('pick').onclick = () => $('file').click();
 $('file').onchange = e => { const f = e.target.files[0]; if (f) sendFile(f).catch(fail); e.target.value = ''; };
 let rec;
 $('mic').onclick = async () => {
-  if (rec) { rec.stop(); rec = null; $('mic').textContent = '🎙️'; return; }
+  if (rec) { rec.stop(); rec = null; icon($('mic'), 'mic'); $('mic').classList.remove('on'); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
     const r = new MediaRecorder(stream, MediaRecorder.isTypeSupported('audio/mp4') ? {mimeType:'audio/mp4'} : {}), parts = [];
     r.ondataavailable = e => parts.push(e.data);
     r.onstop = () => { stream.getTracks().forEach(t => t.stop()); sendFile(new Blob(parts, {type:r.mimeType})).catch(fail); };
-    r.start(); rec = r; $('mic').textContent = '⏹️';
+    r.start(); rec = r; icon($('mic'), 'stop'); $('mic').classList.add('on');
   } catch (e) { $('status').textContent = 'Mic permission kudunga'; }
 };
 function theme(night) {
   document.body.classList.toggle('night', night);
   $('hello').textContent = night ? 'Good night' : 'Good day';
-  $('theme').textContent = night ? '☀️' : '🌙';
+  icon($('theme'), night ? 'sun' : 'moon');
 }
 $('theme').onclick = () => { const n = !document.body.classList.contains('night'); localStorage.setItem('night', n ? '1' : '0'); theme(n); };
 const h = new Date().getHours(), saved = localStorage.getItem('night');
 theme(saved ? saved === '1' : h >= 18 || h < 6);
+icon($('pick'), 'cam'); icon($('mic'), 'mic'); icon($('go'), 'send'); icon($('sound'), mute ? 'off' : 'on');
+$('sound').onclick = () => { mute = !mute; localStorage.setItem('mute', mute ? '1' : '0'); icon($('sound'), mute ? 'off' : 'on'); chime([784, 1047], .08); };
+$('text').oninput = () => keyed = Date.now();
+$('replying').onclick = () => { reply = ''; $('replying').hidden = true; };
+$('find').onclick = () => { const s = $('search'); s.hidden = !s.hidden; s.value = ''; if (!s.hidden) s.focus(); draw(); };
+$('search').oninput = draw;
 if (session) start();
 </script>
 </body>
