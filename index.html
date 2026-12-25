@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Nila</title>
+<script src="https://accounts.google.com/gsi/client" async onload="startLogin()"></script>
+<style>
+:root{--bg:#dcefff;--card:#fff;--ink:#14244a;--mine:#ffd9a8;--bar:#17305f}
+.night{--bg:#0d1a3a;--card:#1d2f5c;--ink:#eef2ff;--mine:#3f5ea8}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+header{background:var(--bar);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font:600 24px Georgia,serif}
+button{font:inherit;border:0;border-radius:20px;padding:10px 16px;background:var(--mine);color:var(--ink);cursor:pointer}
+#login{margin:auto;text-align:center;padding:20px}
+#list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:8px 14px;border-radius:18px 18px 18px 4px;background:var(--card);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--mine);border-radius:18px 18px 4px 18px}
+.msg small{display:block;opacity:.6;font-size:11px}
+form{display:flex;gap:8px;padding:10px}
+input{flex:1;min-width:0;font:inherit;border:0;border-radius:20px;padding:10px 16px;background:var(--card);color:var(--ink)}
+#status{text-align:center;font-size:13px;min-height:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🌙 Nila</h1><button id="theme">Day / Night</button></header>
+<div id="login"><p>Unga Gmail-la login pannunga</p><div id="gbtn"></div></div>
+<div id="list" hidden></div>
+<div id="status" role="status"></div>
+<form id="form" hidden><input id="text" maxlength="2000" placeholder="Message" autocomplete="off" aria-label="Message"><button>Send</button></form>
+<script>
+const CLIENT_ID = 'https://874878221297-lsgflnjrkdu7mrj0i4v81ivt7hgj7v1m.apps.googleusercontent.com/';
+const API = 'https://script.google.com/macros/s/AKfycbyWlkZMSnZbPa8uqQAs35KCbMe8PWljdG0B4ME_GtQoqka52VFM5gQcedHiqHppZPTu/exec';
+const $ = id => document.getElementById(id);
+let session = localStorage.getItem('nila') || '', timer, last = '';
+
+async function call(data) {
+  const r = await fetch(API, {method:'POST', body:JSON.stringify(data)});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j;
+}
+function startLogin() {
+  google.accounts.id.initialize({client_id:CLIENT_ID, callback: async res => {
+    $('status').textContent = 'Login aagudhu…';
+    try {
+      session = (await call({action:'login', idToken:res.credential})).session;
+      localStorage.setItem('nila', session);
+      open_();
+    } catch (e) { fail(e); }
+  }});
+  google.accounts.id.renderButton($('gbtn'), {theme:'outline', size:'large'});
+}
+function show(chat) {
+  $('login').hidden = chat; $('list').hidden = !chat; $('form').hidden = !chat;
+}
+function fail(e) {
+  if (e.message === 'auth') { session = ''; localStorage.removeItem('nila'); clearTimeout(timer); show(false); $('status').textContent = 'Marubadiyum login pannunga'; }
+  else $('status').textContent = e.message === 'denied' ? 'Indha mail ID-ku access illa' : 'Connect aagala. Internet-um setup-um check pannunga';
+}
+function draw(j) {
+  $('status').textContent = '';
+  const key = JSON.stringify(j.messages);
+  if (key === last) return;
+  last = key;
+  $('list').replaceChildren(...j.messages.map(m => {
+    const d = document.createElement('div'), t = document.createElement('small');
+    d.className = 'msg' + (m.from === j.me ? ' me' : '');
+    d.textContent = m.text;
+    t.textContent = new Date(m.at).toLocaleString([], {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+    d.append(t);
+    return d;
+  }));
+  $('list').scrollTop = $('list').scrollHeight;
+}
+async function poll() {
+  clearTimeout(timer);
+  if (!session) return;
+  if (!document.hidden) try { draw(await call({action:'list', session})); } catch (e) { fail(e); }
+  clearTimeout(timer);
+  if (session) timer = setTimeout(poll, 5000);
+}
+function open_() { show(true); poll(); }
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if (!text) return;
+  $('text').value = '';
+  $('status').textContent = 'Anuppudhu…';
+  try { draw(await call({action:'send', session, id:crypto.randomUUID(), text})); }
+  catch (err) { $('text').value = text; fail(err); }
+};
+$('theme').onclick = () => localStorage.setItem('night', document.body.classList.toggle('night') ? '1' : '');
+if (localStorage.getItem('night')) document.body.classList.add('night');
+if (session) open_();
+</script>
+</body>
+</html>
